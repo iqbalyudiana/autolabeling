@@ -27,8 +27,6 @@ build/
 
 # Datasets and Weights
 dataset/
-garbage_yolo/
-*.pt
 datasets/
 uploads/
 avatars/
