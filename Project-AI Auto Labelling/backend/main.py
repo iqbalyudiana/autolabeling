@@ -22,6 +22,13 @@ app.mount("/avatars", StaticFiles(directory="datasets/avatars"), name="avatars")
 # Path ke file model YOLO (pastikan file best.pt diletakkan satu folder dengan main.py)
 MODEL_PATH = "best.pt"
 
+import torch
+_original_load = torch.load
+def _patched_load(*args, **kwargs):
+    kwargs['weights_only'] = False
+    return _original_load(*args, **kwargs)
+torch.load = _patched_load
+
 # Memuat model YOLO
 try:
     if os.path.exists(MODEL_PATH):
@@ -114,6 +121,8 @@ async def predict(file: UploadFile = File(...)):
         }
 
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         return JSONResponse(status_code=500, content={"error": str(e)})
 
 @app.post("/register")

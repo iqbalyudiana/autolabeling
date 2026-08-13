@@ -6,7 +6,7 @@ class ApiService {
   // TODO: Ganti IP ini dengan IP komputer lokal Anda di jaringan WiFi/Hotspot
   // Contoh: 'http://192.168.1.10:8000'
   // Jika Anda mencoba menggunakan Emulator Android, biarkan menggunakan '10.0.2.2'
-  static const String baseUrl = 'http://10.110.137.99:8000';
+  static const String baseUrl = 'http://192.168.43.248:8000';
 
   static Future<Map<String, dynamic>?> uploadImage(File imageFile) async {
     try {
@@ -14,12 +14,9 @@ class ApiService {
         'POST',
         Uri.parse('$baseUrl/predict'),
       );
-      
+
       request.files.add(
-        await http.MultipartFile.fromPath(
-          'file',
-          imageFile.path,
-        ),
+        await http.MultipartFile.fromPath('file', imageFile.path),
       );
 
       var response = await request.send();
@@ -40,21 +37,30 @@ class ApiService {
   // ---- MANAJEMEN DATASET ----
 
   // Fungsi untuk upload gambar dataset
-  static Future<Map<String, dynamic>?> uploadDataset(File imageFile, String username, int directoryId, {String? labelsJson, String? newClassName}) async {
-    var request = http.MultipartRequest('POST', Uri.parse('$baseUrl/dataset/upload'));
+  static Future<Map<String, dynamic>?> uploadDataset(
+    File imageFile,
+    String username,
+    int directoryId, {
+    String? labelsJson,
+    String? newClassName,
+  }) async {
+    var request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$baseUrl/dataset/upload'),
+    );
     request.fields['username'] = username;
     request.fields['directory_id'] = directoryId.toString();
-    
+
     if (labelsJson != null) {
       request.fields['labels'] = labelsJson;
     }
     if (newClassName != null) {
       request.fields['new_class_name'] = newClassName;
     }
-    
+
     var pic = await http.MultipartFile.fromPath('file', imageFile.path);
     request.files.add(pic);
-    
+
     try {
       var response = await request.send();
       var responseData = await response.stream.bytesToString();
@@ -71,7 +77,10 @@ class ApiService {
   }
 
   // Fungsi untuk mengambil daftar dataset berdasarkan directoryId
-  static Future<List<dynamic>?> fetchDatasets({int? directoryId, String? username}) async {
+  static Future<List<dynamic>?> fetchDatasets({
+    int? directoryId,
+    String? username,
+  }) async {
     try {
       String query = '';
       if (directoryId != null) {
@@ -94,7 +103,9 @@ class ApiService {
   // Fungsi untuk menghapus dataset
   static Future<bool> deleteDataset(int datasetId) async {
     try {
-      final response = await http.delete(Uri.parse('$baseUrl/dataset/$datasetId'));
+      final response = await http.delete(
+        Uri.parse('$baseUrl/dataset/$datasetId'),
+      );
       if (response.statusCode == 200) {
         return true;
       }
@@ -131,7 +142,11 @@ class ApiService {
     }
   }
 
-  static Future<bool> changePassword(String username, String oldPassword, String newPassword) async {
+  static Future<bool> changePassword(
+    String username,
+    String oldPassword,
+    String newPassword,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/change-password'),
@@ -167,7 +182,9 @@ class ApiService {
   // Fungsi untuk mengambil label (bounding box) dataset
   static Future<List<dynamic>?> fetchDatasetLabels(int datasetId) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/dataset/$datasetId/labels'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/dataset/$datasetId/labels'),
+      );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return data['labels'];
@@ -180,15 +197,16 @@ class ApiService {
   }
 
   // Fungsi untuk mengupdate label (bounding box) dataset
-  static Future<bool> updateDatasetLabels(int datasetId, List<dynamic> labels, String newClassName) async {
+  static Future<bool> updateDatasetLabels(
+    int datasetId,
+    List<dynamic> labels,
+    String newClassName,
+  ) async {
     try {
       final response = await http.put(
         Uri.parse('$baseUrl/dataset/$datasetId/labels'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'labels': labels,
-          'new_class_name': newClassName,
-        }),
+        body: jsonEncode({'labels': labels, 'new_class_name': newClassName}),
       );
       return response.statusCode == 200;
     } catch (e) {
@@ -198,7 +216,7 @@ class ApiService {
   }
 
   // ---- FUNGSI DIREKTORI ----
-  
+
   static Future<bool> createDirectory(String name, String username) async {
     try {
       final response = await http.post(
@@ -211,10 +229,12 @@ class ApiService {
       return false;
     }
   }
-  
+
   static Future<List<dynamic>?> fetchDirectories(String username) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/directory?username=$username'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/directory?username=$username'),
+      );
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return data['directories'];
@@ -227,7 +247,7 @@ class ApiService {
   }
 
   // ---- FUNGSI EXPORT ----
-  
+
   static Future<String?> exportDataset({
     required String username,
     required int directoryId,
@@ -251,7 +271,7 @@ class ApiService {
           'augmentations': augmentations,
         }),
       );
-      
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         return data['download_url']; // This will be e.g. "/datasets/exports/username/dir_id.zip"
@@ -264,10 +284,12 @@ class ApiService {
   }
 
   // ---- FUNGSI DASHBOARD STATS ----
-  
+
   static Future<Map<String, dynamic>?> fetchStats(String username) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/stats?username=$username'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/stats?username=$username'),
+      );
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       }
@@ -282,7 +304,9 @@ class ApiService {
 
   static Future<Map<String, dynamic>?> fetchProfile(String username) async {
     try {
-      final response = await http.get(Uri.parse('$baseUrl/user/profile?username=$username'));
+      final response = await http.get(
+        Uri.parse('$baseUrl/user/profile?username=$username'),
+      );
       if (response.statusCode == 200) {
         return jsonDecode(response.body);
       }
@@ -293,7 +317,10 @@ class ApiService {
     }
   }
 
-  static Future<bool> updateUsername(String oldUsername, String newUsername) async {
+  static Future<bool> updateUsername(
+    String oldUsername,
+    String newUsername,
+  ) async {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/user/update_username'),
@@ -317,12 +344,7 @@ class ApiService {
         Uri.parse('$baseUrl/user/upload_photo'),
       );
       request.fields['username'] = username;
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'file',
-          image.path,
-        ),
-      );
+      request.files.add(await http.MultipartFile.fromPath('file', image.path));
       var response = await request.send();
       if (response.statusCode == 200) {
         var responseData = await response.stream.bytesToString();
